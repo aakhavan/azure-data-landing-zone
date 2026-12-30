@@ -1,0 +1,10 @@
+# Pinned Terraform, provider, and Conftest versions.
+terraform:
+  required_version: "~> 1.13.0"
+  docker_image: hashicorp/terraform:1.13
+  providers:
+    hashicorp/azurerm:        # RBAC Key Vault + Entra-only storage in the 4.x line (stay on 4.x, not 5.x)
+      constraint: "~> 4.81"
+      locked: 4.81.0          # .terraform.lock.hcl in the module and envs/azure-dlz
+policy:
+  conftest_image: openpolicyagent/conftest:v0.71.1

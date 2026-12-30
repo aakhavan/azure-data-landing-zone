@@ -1,0 +1,56 @@
+# CI: offline Python tests, Terraform validation, mock-provider tests, and Conftest policy checks.
+# No secrets and no cloud credentials.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - name: Tests (offline)
+        run: uv run pytest -q
+
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: terraform
+    steps:
+      - uses: actions/checkout@v5
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~1.13.0"
+          terraform_wrapper: false
+      - name: Format
+        run: terraform fmt -check -recursive
+      - name: Validate env
+        run: |
+          terraform -chdir=envs/azure-dlz init -backend=false -input=false
+          terraform -chdir=envs/azure-dlz validate
+      - uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.58.0
+      - name: tflint
+        run: |
+          tflint --init
+          tflint --recursive
+      - name: Module tests (mock providers)
+        run: |
+          terraform -chdir=modules/data-landing-zone-azure init -backend=false -input=false
+          terraform -chdir=modules/data-landing-zone-azure test
+      - name: Policy checks (Conftest)
+        working-directory: .
+        run: |
+          docker run --rm -v "$PWD:/project" -w /project openpolicyagent/conftest:v0.71.1 \
+            test --parser hcl2 -p policy/azure terraform/modules/data-landing-zone-azure/*.tf
+          docker run --rm -v "$PWD:/project" -w /project openpolicyagent/conftest:v0.71.1 \
+            verify -p policy/azure

@@ -1,0 +1,17 @@
+[project]
+name = "azure-data-landing-zone"
+version = "0.1.0"
+description = "Offline checks for the Azure data landing zone Terraform module and Rego policies."
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "pyyaml>=6.0",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

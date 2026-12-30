@@ -1,0 +1,14 @@
+*.tfstate*
+*.tfplan
+tfplan
+terraform/**/terraform.tfvars
+terraform/**/*.tfvars.json
+terraform/**/backend.tf
+.terraform/
+# .terraform.lock.hcl is kept (committed) on purpose
+.env
+.env.*
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
